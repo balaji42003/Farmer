@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Crop Insights - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4 fw-bold">
+        <i class="fas fa-lightbulb"></i> Crop Insights & Recommendations
+    </h1>
+
+    <div class="row">
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h5 class="card-title fw-bold mb-4">Select Your Crop</h5>
+                    <form method="GET">
+                        <select name="crop" class="form-select form-select-lg mb-3" id="cropSelect">
+                            <option value="">-- Choose a crop --</option>
+                            {% for crop in crops %}
+                                <option value="{{ crop }}" {% if selected_crop == crop %}selected{% endif %}>
+                                    {{ crop.title() }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-success btn-lg w-100">
+                            <i class="fas fa-search"></i> Get Insights
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        {% if crop_data %}
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow-lg border-success">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-info-circle"></i> 
+                            {{ selected_crop.title() }} - Quick Facts
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="mb-3">
+                            <strong>Season:</strong> 
+                            <span class="badge bg-success">{{ crop_data.season }}</span>
+                        </p>
+                        <p class="mb-3">
+                            <strong>Market Demand:</strong> 
+                            <span class="badge bg-warning">{{ crop_data.market_demand }}</span>
+                        </p>
+                        <p class="mb-0">
+                            <strong>Typical Price Range:</strong> {{ crop_data.typical_price_range }}
+                        </p>
+                    </div>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    {% if crop_data %}
+        <div class="row">
+            <!-- Optimal Conditions -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-cloud-rain"></i> Optimal Growing Conditions
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ crop_data.optimal_conditions }}</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expected Yield -->
+            <div class="col-lg-6 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-chart-bar"></i> Expected Yield
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">
+                            <strong class="text-success text-lg">{{ crop_data.expected_yield }}</strong>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Growing Tips -->
+            <div class="col-12 mb-4">
+                <div class="card shadow-sm">
+                    <div class="card-header">
+                        <h5 class="mb-0 fw-bold">
+                            <i class="fas fa-graduation-cap"></i> Growing Tips & Best Practices
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <p class="card-text">{{ crop_data.growing_tips }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+
+    <!-- All Crops Quick Reference -->
+    {% if not crop_data %}
+        <div class="row mt-5">
+            <div class="col-12">
+                <h3 class="fw-bold mb-4">Available Crops for Quick Reference</h3>
+                <div class="row g-3">
+                    {% for crop in crops %}
+                        <div class="col-md-6 col-lg-4">
+                            <a href="{{ url_for('crop_insights', crop=crop) }}" class="text-decoration-none">
+                                <div class="card h-100 hover-shadow">
+                                    <div class="card-body text-center">
+                                        <i class="fas fa-leaf fa-2x text-success mb-3"></i>
+                                        <h6 class="card-title fw-bold">{{ crop.title() }}</h6>
+                                        <p class="card-text text-muted small">Click to view insights</p>
+                                    </div>
+                                </div>
+                            </a>
+                        </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    document.getElementById('cropSelect').addEventListener('change', function() {
+        if (this.value) {
+            this.form.submit();
+        }
+    });
+</script>
+{% endblock %}

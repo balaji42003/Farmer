@@ -1,0 +1,128 @@
+{% extends "base.html" %}
+
+{% block title %}Weather - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4 fw-bold">
+        <i class="fas fa-cloud-sun"></i> Weather Information
+    </h1>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card shadow-lg mb-4">
+                <div class="card-body p-5">
+                    <h5 class="card-title fw-bold mb-4">Check Weather for Your Location</h5>
+                    <form method="POST">
+                        <div class="input-group mb-3">
+                            <input type="text" name="city" class="form-control form-control-lg" 
+                                   placeholder="Enter city name..." value="{{ request.form.get('city', '') }}">
+                            <button class="btn btn-success" type="submit">
+                                <i class="fas fa-search"></i> Search
+                            </button>
+                        </div>
+                    </form>
+                    <small class="text-muted d-block mt-3">
+                        <i class="fas fa-info-circle"></i> Enter your city name to get current weather conditions and forecasts.
+                    </small>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card shadow-lg mb-4">
+                <div class="card-body p-5">
+                    <h5 class="card-title fw-bold mb-4">
+                        <i class="fas fa-lightbulb"></i> Weather Tips
+                    </h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success"></i> 
+                            Check weather before planting or harvesting
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success"></i> 
+                            Monitor rain forecasts for irrigation planning
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success"></i> 
+                            Adjust crop storage based on humidity levels
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success"></i> 
+                            Use wind speed data to schedule pesticide application
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Weather Display -->
+    {% if weather_data %}
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card shadow-lg">
+                    <div class="card-body p-5">
+                        <h4 class="fw-bold mb-4">
+                            <i class="fas fa-map-marker-alt text-success"></i> 
+                            Current Weather
+                        </h4>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <h6 class="text-muted">Temperature</h6>
+                                    <h2 class="fw-bold text-success">{{ weather_data.temperature }}°C</h2>
+                                </div>
+                                <div class="mb-4">
+                                    <h6 class="text-muted">Weather Condition</h6>
+                                    <h5 class="fw-bold">{{ weather_data.weather }}</h5>
+                                    <p class="text-muted">{{ weather_data.description }}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <h6 class="text-muted">Humidity</h6>
+                                    <h2 class="fw-bold text-success">{{ weather_data.humidity }}%</h2>
+                                </div>
+                                <div class="mb-4">
+                                    <h6 class="text-muted">Wind Speed</h6>
+                                    <h2 class="fw-bold text-success">{{ weather_data.wind_speed }} m/s</h2>
+                                </div>
+                            </div>
+                        </div>
+                        <div>
+                            <h6 class="text-muted">Cloud Coverage</h6>
+                            <h2 class="fw-bold text-success">{{ weather_data.clouds }}%</h2>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% elif error %}
+        <div class="alert alert-warning" role="alert">
+            <i class="fas fa-exclamation-triangle"></i> {{ error }}
+        </div>
+    {% endif %}
+
+    <!-- Common Locations -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h5 class="fw-bold mb-3">Quick Check for Common Locations</h5>
+            <div class="row g-3">
+                {% set locations = ['Delhi', 'Mumbai', 'Bangalore', 'Chennai', 'Pune', 'Kolkata'] %}
+                {% for location in locations %}
+                    <div class="col-md-4 col-lg-2">
+                        <form method="POST" style="display: inline;">
+                            <input type="hidden" name="city" value="{{ location }}">
+                            <button type="submit" class="btn btn-outline-success w-100">
+                                {{ location }}
+                            </button>
+                        </form>
+                    </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

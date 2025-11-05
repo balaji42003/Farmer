@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+
+{% block title %}My Orders - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4 fw-bold">
+        <i class="fas fa-shopping-bag"></i> My Orders
+    </h1>
+
+    {% if orders %}
+        <div class="row">
+            {% for order in orders %}
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-header bg-light">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <h6 class="mb-0 fw-bold">Order #{{ order.id }}</h6>
+                                <span class="badge bg-
+                                    {% if order.status == 'pending' %}warning
+                                    {% elif order.status == 'confirmed' %}info
+                                    {% elif order.status == 'shipped' %}primary
+                                    {% elif order.status == 'delivered' %}success
+                                    {% elif order.status == 'cancelled' %}danger
+                                    {% endif %}">
+                                    {{ order.status.title() }}
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body">
+                            <h5 class="card-title fw-bold">{{ order.product.name }}</h5>
+                            <p class="text-muted mb-3">{{ order.product.category.title() }}</p>
+                            
+                            <div class="mb-3">
+                                <p class="mb-1"><small class="text-muted">Quantity</small></p>
+                                <p class="fw-bold">{{ order.quantity }} {{ order.product.unit }}</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <p class="mb-1"><small class="text-muted">Unit Price</small></p>
+                                <p class="text-success fw-bold">₹{{ "%.2f"|format(order.unit_price) }}</p>
+                            </div>
+
+                            <div class="mb-3">
+                                <p class="mb-1"><small class="text-muted">Total Amount</small></p>
+                                <p class="fs-5 text-success fw-bold">₹{{ "%.2f"|format(order.total_price) }}</p>
+                            </div>
+
+                            <hr>
+
+                            <p class="mb-1"><small class="text-muted">Seller</small></p>
+                            <p class="fw-bold mb-2">{{ order.product.seller.full_name }}</p>
+
+                            <p class="mb-1"><small class="text-muted">Order Date</small></p>
+                            <p class="text-muted small">{{ order.created_at.strftime('%b %d, %Y %H:%M') }}</p>
+                        </div>
+                        <div class="card-footer bg-light">
+                            <a href="{{ url_for('product_detail', product_id=order.product.id) }}" class="btn btn-sm btn-outline-primary">
+                                View Product
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center py-5">
+            <i class="fas fa-inbox fa-3x mb-3"></i>
+            <p class="lead">You haven't placed any orders yet.</p>
+            <a href="{{ url_for('browse_products') }}" class="btn btn-success mt-3">
+                Start Shopping
+            </a>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

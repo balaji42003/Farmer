@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Farmer Orders - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4 fw-bold">
+        <i class="fas fa-list"></i> Orders for Your Products
+    </h1>
+
+    {% if orders %}
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Product</th>
+                                <th>Buyer</th>
+                                <th>Quantity</th>
+                                <th>Total Amount</th>
+                                <th>Status</th>
+                                <th>Order Date</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in orders %}
+                                <tr>
+                                    <td class="fw-bold">#{{ order.id }}</td>
+                                    <td>{{ order.product.name }}</td>
+                                    <td>{{ order.buyer.full_name }}</td>
+                                    <td>{{ order.quantity }} {{ order.product.unit }}</td>
+                                    <td class="text-success fw-bold">₹{{ "%.2f"|format(order.total_price) }}</td>
+                                    <td>
+                                        <span class="badge bg-
+                                            {% if order.status == 'pending' %}warning
+                                            {% elif order.status == 'confirmed' %}info
+                                            {% elif order.status == 'shipped' %}primary
+                                            {% elif order.status == 'delivered' %}success
+                                            {% elif order.status == 'cancelled' %}danger
+                                            {% endif %}">
+                                            {{ order.status.title() }}
+                                        </span>
+                                    </td>
+                                    <td><small class="text-muted">{{ order.created_at.strftime('%b %d, %Y') }}</small></td>
+                                    <td>
+                                        <a href="#" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#orderModal{{ order.id }}">
+                                            View Details
+                                        </a>
+                                    </td>
+                                </tr>
+
+                                <!-- Order Details Modal -->
+                                <div class="modal fade" id="orderModal{{ order.id }}" tabindex="-1">
+                                    <div class="modal-dialog">
+                                        <div class="modal-content">
+                                            <div class="modal-header">
+                                                <h5 class="modal-title fw-bold">Order #{{ order.id }} Details</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <p class="mb-2">
+                                                    <strong>Product:</strong> {{ order.product.name }}
+                                                </p>
+                                                <p class="mb-2">
+                                                    <strong>Buyer:</strong> {{ order.buyer.full_name }}
+                                                </p>
+                                                <p class="mb-2">
+                                                    <strong>Buyer Email:</strong> {{ order.buyer.email }}
+                                                </p>
+                                                {% if order.buyer.phone %}
+                                                    <p class="mb-2">
+                                                        <strong>Buyer Phone:</strong> {{ order.buyer.phone }}
+                                                    </p>
+                                                {% endif %}
+                                                <hr>
+                                                <p class="mb-2">
+                                                    <strong>Quantity:</strong> {{ order.quantity }} {{ order.product.unit }}
+                                                </p>
+                                                <p class="mb-2">
+                                                    <strong>Unit Price:</strong> ₹{{ "%.2f"|format(order.unit_price) }}
+                                                </p>
+                                                <p class="mb-2">
+                                                    <strong>Total Amount:</strong> <span class="text-success fw-bold">₹{{ "%.2f"|format(order.total_price) }}</span>
+                                                </p>
+                                                <hr>
+                                                <p class="mb-2">
+                                                    <strong>Delivery Address:</strong><br>
+                                                    {{ order.delivery_address }}
+                                                </p>
+                                                {% if order.notes %}
+                                                    <p class="mb-2">
+                                                        <strong>Special Instructions:</strong><br>
+                                                        {{ order.notes }}
+                                                    </p>
+                                                {% endif %}
+                                                <hr>
+                                                <p class="text-muted small mb-0">
+                                                    <strong>Order Date:</strong> {{ order.created_at.strftime('%B %d, %Y %H:%M') }}
+                                                </p>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center py-5">
+            <i class="fas fa-inbox fa-3x mb-3"></i>
+            <p class="lead">No orders received yet.</p>
+            <p class="text-muted">Check back later for buyer orders.</p>
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

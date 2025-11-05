@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Products - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <h1 class="mb-4 fw-bold"><i class="fas fa-shopping-bag"></i> Browse Products</h1>
+    
+    <!-- Search and Filters -->
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <form method="GET" class="input-group">
+                <input type="text" name="search" class="form-control" placeholder="Search products..." 
+                       value="{{ search or '' }}">
+                <button class="btn btn-success" type="submit">Search</button>
+            </form>
+        </div>
+        <div class="col-md-4">
+            <select class="form-select" id="categorySelect">
+                <option value="">All Categories</option>
+                {% for cat in categories %}
+                    <option value="{{ cat }}" {% if selected_category == cat %}selected{% endif %}>
+                        {{ cat.title() }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+    </div>
+
+    <!-- Products Grid -->
+    <div class="row g-4 mb-4">
+        {% if products.items %}
+            {% for product in products.items %}
+                <div class="col-md-6 col-lg-4 col-xl-3">
+                    <div class="card h-100 shadow-sm hover-shadow product-card">
+                        <div class="product-image-placeholder bg-success bg-opacity-10 p-4 text-center" style="min-height: 200px;">
+                            <i class="fas fa-apple-alt fa-5x text-success"></i>
+                        </div>
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title fw-bold">{{ product.name }}</h5>
+                            <p class="card-text text-muted small">
+                                <i class="fas fa-tag"></i> {{ product.category.title() }}<br>
+                                <i class="fas fa-award"></i> {{ product.quality_grade.title() }}
+                            </p>
+                            <p class="text-success fw-bold fs-5 mb-2">
+                                ₹{{ "%.2f"|format(product.current_price) }}/{{ product.unit }}
+                            </p>
+                            <p class="text-muted small mb-3">
+                                <i class="fas fa-box"></i> {{ product.quantity }} {{ product.unit }} available
+                            </p>
+                            <div class="mt-auto">
+                                <a href="{{ url_for('product_detail', product_id=product.id) }}" 
+                                   class="btn btn-sm btn-success w-100 mb-2">View Details</a>
+                                {% if current_user.is_authenticated and current_user.user_type == 'buyer' %}
+                                    <a href="{{ url_for('checkout', product_id=product.id) }}" 
+                                       class="btn btn-sm btn-outline-success w-100">Buy Now</a>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div class="col-12">
+                <div class="alert alert-info text-center py-5">
+                    <i class="fas fa-info-circle fa-2x mb-3"></i>
+                    <p class="lead">No products found. Try adjusting your search or filters.</p>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Pagination -->
+    {% if products.pages > 1 %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center">
+                {% if products.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('browse_products', page=products.prev_num, category=selected_category, search=search) }}">Previous</a>
+                    </li>
+                {% endif %}
+
+                {% for page_num in products.iter_pages() %}
+                    {% if page_num %}
+                        {% if page_num == products.page %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                        {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('browse_products', page=page_num, category=selected_category, search=search) }}">{{ page_num }}</a>
+                            </li>
+                        {% endif %}
+                    {% else %}
+                        <li class="page-item disabled"><span class="page-link">...</span></li>
+                    {% endif %}
+                {% endfor %}
+
+                {% if products.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('browse_products', page=products.next_num, category=selected_category, search=search) }}">Next</a>
+                    </li>
+                {% endif %}
+            </ul>
+        </nav>
+    {% endif %}
+</div>
+
+<script>
+    document.getElementById('categorySelect').addEventListener('change', function() {
+        const category = this.value;
+        const params = new URLSearchParams(window.location.search);
+        if (category) {
+            params.set('category', category);
+        } else {
+            params.delete('category');
+        }
+        window.location.href = window.location.pathname + '?' + params.toString();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Register - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4 fw-bold text-success">
+                        <i class="fas fa-user-plus"></i> Create Account
+                    </h2>
+                    
+                    <form method="POST" novalidate>
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-3">
+                            {{ form.username.label(class="form-label fw-bold") }}
+                            {% if form.username.errors %}
+                                {{ form.username(class="form-control is-invalid") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.username.errors %}
+                                        <i class="fas fa-exclamation-circle"></i> {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.username(class="form-control", placeholder="Choose a username") }}
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.email.label(class="form-label fw-bold") }}
+                            {% if form.email.errors %}
+                                {{ form.email(class="form-control is-invalid", type="email") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.email.errors %}
+                                        <i class="fas fa-exclamation-circle"></i> {{ error }}
+                                    {% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.email(class="form-control", type="email", placeholder="your@email.com") }}
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.full_name.label(class="form-label fw-bold") }}
+                            {% if form.full_name.errors %}
+                                {{ form.full_name(class="form-control is-invalid") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.full_name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.full_name(class="form-control", placeholder="Your full name") }}
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.user_type.label(class="form-label fw-bold") }}
+                            {% if form.user_type.errors %}
+                                {{ form.user_type(class="form-select is-invalid") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.user_type.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.user_type(class="form-select") }}
+                            {% endif %}
+                            <small class="form-text text-muted">Choose whether you're a farmer selling produce or a buyer</small>
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.phone.label(class="form-label fw-bold") }}
+                            {{ form.phone(class="form-control", placeholder="+1-234-567-8900") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.location.label(class="form-label fw-bold") }}
+                            {{ form.location(class="form-control", placeholder="City/Region") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.password.label(class="form-label fw-bold") }}
+                            {% if form.password.errors %}
+                                {{ form.password(class="form-control is-invalid", type="password") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.password.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.password(class="form-control", type="password", placeholder="Minimum 6 characters") }}
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.confirm_password.label(class="form-label fw-bold") }}
+                            {% if form.confirm_password.errors %}
+                                {{ form.confirm_password(class="form-control is-invalid", type="password") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.confirm_password.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.confirm_password(class="form-control", type="password", placeholder="Confirm password") }}
+                            {% endif %}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-success btn-lg fw-bold") }}
+                        </div>
+                    </form>
+
+                    <hr class="my-4">
+                    <p class="text-center text-muted">
+                        Already have an account? <a href="{{ url_for('login') }}" class="text-success fw-bold">Login here</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,179 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="bg-success bg-opacity-10 p-5 text-center rounded">
+                <i class="fas fa-apple-alt fa-8x text-success"></i>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <h1 class="fw-bold mb-2">{{ product.name }}</h1>
+            
+            <div class="mb-4">
+                <p class="text-muted">
+                    <i class="fas fa-tag"></i> {{ product.category.title() }}
+                    <span class="badge bg-success ms-2">{{ product.quality_grade.title() }}</span>
+                </p>
+                <p class="text-muted">
+                    <i class="fas fa-user"></i> <strong>Seller:</strong> {{ product.seller.full_name }}
+                </p>
+                {% if product.seller.location %}
+                    <p class="text-muted">
+                        <i class="fas fa-map-marker-alt"></i> {{ product.seller.location }}
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <p class="fs-4 text-success fw-bold">
+                    ₹{{ "%.2f"|format(product.current_price) }}/{{ product.unit }}
+                </p>
+                {% if product.base_price != product.current_price %}
+                    <p class="text-muted">
+                        <small>
+                            <del>₹{{ "%.2f"|format(product.base_price) }}</del>
+                            ({{ "%.1f"|format((product.current_price - product.base_price) / product.base_price * 100) }}% change)
+                        </small>
+                    </p>
+                {% endif %}
+            </div>
+
+            <div class="mb-4">
+                <h5 class="fw-bold">Availability</h5>
+                <p class="fs-6">
+                    <i class="fas fa-box"></i> <strong>{{ product.quantity }} {{ product.unit }}</strong> available
+                </p>
+                {% if product.is_available %}
+                    <span class="badge bg-success">In Stock</span>
+                {% else %}
+                    <span class="badge bg-danger">Out of Stock</span>
+                {% endif %}
+            </div>
+
+            {% if product.crop_type %}
+                <div class="mb-4">
+                    <h5 class="fw-bold">Crop Details</h5>
+                    <p class="text-muted">Crop Type: {{ product.crop_type }}</p>
+                    {% if product.harvest_date %}
+                        <p class="text-muted">Harvest Date: {{ product.harvest_date.strftime('%B %d, %Y') }}</p>
+                    {% endif %}
+                </div>
+            {% endif %}
+
+            <div class="d-grid gap-2">
+                {% if current_user.is_authenticated and current_user.user_type == 'buyer' and product.is_available %}
+                    <a href="{{ url_for('checkout', product_id=product.id) }}" class="btn btn-success btn-lg">
+                        <i class="fas fa-shopping-cart"></i> Buy Now
+                    </a>
+                {% elif not current_user.is_authenticated %}
+                    <a href="{{ url_for('login') }}" class="btn btn-success btn-lg">
+                        Login to Purchase
+                    </a>
+                {% elif current_user.user_type == 'farmer' %}
+                    <button class="btn btn-secondary btn-lg" disabled>
+                        <i class="fas fa-ban"></i> Farmers Cannot Purchase
+                    </button>
+                {% else %}
+                    <button class="btn btn-secondary btn-lg" disabled>
+                        <i class="fas fa-times-circle"></i> Out of Stock
+                    </button>
+                {% endif %}
+            </div>
+
+            <a href="{{ url_for('browse_products') }}" class="btn btn-outline-secondary w-100 mt-2">
+                ← Back to Products
+            </a>
+        </div>
+    </div>
+
+    <!-- Product Description -->
+    <div class="row mt-5">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">Description</h5>
+                    <p class="card-text">
+                        {% if product.description %}
+                            {{ product.description }}
+                        {% else %}
+                            <em class="text-muted">No description provided.</em>
+                        {% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Price History -->
+            {% if price_history %}
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5 class="card-title fw-bold">Price History</h5>
+                        <div class="table-responsive">
+                            <table class="table table-sm">
+                                <thead>
+                                    <tr>
+                                        <th>Date & Time</th>
+                                        <th>Previous Price</th>
+                                        <th>New Price</th>
+                                        <th>Change</th>
+                                        <th>Reason</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    {% for update in price_history %}
+                                        <tr>
+                                            <td>{{ update.timestamp.strftime('%b %d, %Y %H:%M') }}</td>
+                                            <td>₹{{ "%.2f"|format(update.old_price) }}</td>
+                                            <td>₹{{ "%.2f"|format(update.new_price) }}</td>
+                                            <td>
+                                                {% set change = update.new_price - update.old_price %}
+                                                <span class="{% if change > 0 %}text-danger{% elif change < 0 %}text-success{% endif %}">
+                                                    {% if change > 0 %}↑{% elif change < 0 %}↓{% endif %}
+                                                    {{ "%.2f"|format(change) }}
+                                                </span>
+                                            </td>
+                                            <td>{{ update.reason or '-' }}</td>
+                                        </tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+
+        <!-- Seller Information -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-body">
+                    <h5 class="card-title fw-bold">
+                        <i class="fas fa-user-tie"></i> Seller Information
+                    </h5>
+                    <hr>
+                    <p class="mb-2">
+                        <strong>{{ product.seller.full_name }}</strong><br>
+                        <small class="text-muted">{{ product.seller.user_type.title() }}</small>
+                    </p>
+                    {% if product.seller.location %}
+                        <p class="text-muted mb-2">
+                            <i class="fas fa-map-marker-alt"></i> {{ product.seller.location }}
+                        </p>
+                    {% endif %}
+                    {% if product.seller.phone %}
+                        <p class="text-muted mb-2">
+                            <i class="fas fa-phone"></i> {{ product.seller.phone }}
+                        </p>
+                    {% endif %}
+                    <p class="text-muted small mb-0">
+                        <i class="fas fa-calendar"></i> Member since {{ product.seller.created_at.strftime('%B %Y') }}
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

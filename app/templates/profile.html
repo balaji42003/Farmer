@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Profile - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h2 class="text-center mb-4 fw-bold text-success">
+                        <i class="fas fa-user-circle fa-2x"></i><br>
+                        My Profile
+                    </h2>
+
+                    <div class="mb-4">
+                        <p class="text-muted mb-1"><small>USERNAME</small></p>
+                        <p class="fw-bold fs-5">{{ current_user.username }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-muted mb-1"><small>FULL NAME</small></p>
+                        <p class="fw-bold">{{ current_user.full_name }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-muted mb-1"><small>EMAIL</small></p>
+                        <p class="fw-bold">{{ current_user.email }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <p class="text-muted mb-1"><small>USER TYPE</small></p>
+                        <p>
+                            <span class="badge bg-success">
+                                {% if current_user.user_type == 'farmer' %}
+                                    <i class="fas fa-tractor"></i> Farmer
+                                {% else %}
+                                    <i class="fas fa-shopping-cart"></i> Buyer
+                                {% endif %}
+                            </span>
+                        </p>
+                    </div>
+
+                    {% if current_user.phone %}
+                        <div class="mb-4">
+                            <p class="text-muted mb-1"><small>PHONE</small></p>
+                            <p class="fw-bold">{{ current_user.phone }}</p>
+                        </div>
+                    {% endif %}
+
+                    {% if current_user.location %}
+                        <div class="mb-4">
+                            <p class="text-muted mb-1"><small>LOCATION</small></p>
+                            <p class="fw-bold">{{ current_user.location }}</p>
+                        </div>
+                    {% endif %}
+
+                    <div class="mb-4">
+                        <p class="text-muted mb-1"><small>MEMBER SINCE</small></p>
+                        <p class="text-muted">{{ current_user.created_at.strftime('%B %d, %Y') }}</p>
+                    </div>
+
+                    <hr class="my-4">
+
+                    {% if current_user.user_type == 'farmer' %}
+                        <a href="{{ url_for('farmer_dashboard') }}" class="btn btn-success btn-lg w-100 mb-2">
+                            <i class="fas fa-tractor"></i> My Dashboard
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('buyer_orders') }}" class="btn btn-success btn-lg w-100 mb-2">
+                            <i class="fas fa-shopping-bag"></i> My Orders
+                        </a>
+                    {% endif %}
+
+                    <a href="{{ url_for('logout') }}" class="btn btn-outline-danger w-100">
+                        <i class="fas fa-sign-out-alt"></i> Logout
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

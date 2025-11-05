@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-lg mb-4">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0 fw-bold">Order Details</h4>
+                </div>
+                <div class="card-body">
+                    <h5 class="fw-bold mb-3">{{ product.name }}</h5>
+                    
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1"><small>Category</small></p>
+                            <p class="fw-bold">{{ product.category.title() }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1"><small>Quality Grade</small></p>
+                            <p class="fw-bold">{{ product.quality_grade.title() }}</p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-4">
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1"><small>Unit Price</small></p>
+                            <h5 class="text-success fw-bold">₹{{ "%.2f"|format(product.current_price) }}/{{ product.unit }}</h5>
+                        </div>
+                        <div class="col-md-6">
+                            <p class="text-muted mb-1"><small>Available Quantity</small></p>
+                            <p class="fw-bold">{{ product.quantity }} {{ product.unit }}</p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <h5 class="fw-bold mt-4 mb-3">Seller Information</h5>
+                    <div class="alert alert-light">
+                        <p class="mb-2"><strong>{{ product.seller.full_name }}</strong></p>
+                        {% if product.seller.location %}
+                            <p class="mb-1 text-muted"><i class="fas fa-map-marker-alt"></i> {{ product.seller.location }}</p>
+                        {% endif %}
+                        {% if product.seller.phone %}
+                            <p class="mb-0 text-muted"><i class="fas fa-phone"></i> {{ product.seller.phone }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-lg sticky-top" style="top: 100px;">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0 fw-bold">Order Summary</h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST">
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-4">
+                            {{ form.quantity.label(class="form-label fw-bold") }}
+                            {% if form.quantity.errors %}
+                                {{ form.quantity(class="form-control form-control-lg is-invalid", type="number", step="0.1", min="0") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.quantity.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.quantity(class="form-control form-control-lg", type="number", step="0.1", min="0", placeholder="0") }}
+                            {% endif %}
+                            <small class="form-text text-muted">
+                                Maximum: {{ product.quantity }} {{ product.unit }}
+                            </small>
+                        </div>
+
+                        <!-- Price Calculation -->
+                        <div class="bg-light p-3 rounded mb-4" id="priceDisplay">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Unit Price:</span>
+                                <span>₹{{ "%.2f"|format(product.current_price) }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Quantity:</span>
+                                <span id="qtyDisplay">0</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between fs-5 fw-bold">
+                                <span>Total:</span>
+                                <span class="text-success" id="totalPrice">₹0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.delivery_address.label(class="form-label fw-bold") }}
+                            {% if form.delivery_address.errors %}
+                                {{ form.delivery_address(class="form-control is-invalid", rows="3") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.delivery_address.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.delivery_address(class="form-control", rows="3", placeholder="Enter full delivery address") }}
+                            {% endif %}
+                        </div>
+
+
+                        <div class="mb-4">
+                            {{ form.notes.label(class="form-label fw-bold") }}
+                            {{ form.notes(class="form-control", rows="3", placeholder="Any special instructions?") }}
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            {{ form.submit(class="btn btn-success btn-lg fw-bold") }}
+                        </div>
+                    </form>
+
+                    <a href="{{ url_for('product_detail', product_id=product.id) }}" class="btn btn-outline-secondary w-100 mt-2">
+                        Cancel
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const quantityInput = document.querySelector('input[name="quantity"]');
+        const qtyDisplay = document.getElementById('qtyDisplay');
+        const totalPriceDisplay = document.getElementById('totalPrice');
+        const unitPrice = parseFloat("{{ product.current_price }}");
+        const maxQuantity = parseFloat("{{ product.quantity }}");
+
+        function updatePrice() {
+            const quantity = parseFloat(quantityInput.value) || 0;
+            const total = quantity * unitPrice;
+            qtyDisplay.textContent = quantity.toFixed(1);
+            totalPriceDisplay.textContent = '₹' + total.toFixed(2);
+        }
+
+        quantityInput.addEventListener('input', updatePrice);
+        updatePrice();
+    });
+</script>
+{% endblock %}

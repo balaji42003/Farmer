@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+
+{% block title %}Update Price - Farmer Marketplace{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg">
+                <div class="card-body p-5">
+                    <h2 class="mb-4 fw-bold text-success">
+                        <i class="fas fa-tag"></i> Update Price
+                    </h2>
+                    
+                    <div class="alert alert-light mb-4">
+                        <p class="mb-1"><strong>Product:</strong> {{ product.name }}</p>
+                        <p class="mb-0 text-muted"><strong>Current Price:</strong> ₹{{ "%.2f"|format(product.current_price) }}/{{ product.unit }}</p>
+                    </div>
+
+                    <form method="POST" novalidate>
+                        {{ form.hidden_tag() }}
+                        
+                        <div class="mb-4">
+                            {{ form.current_price.label(class="form-label fw-bold") }}
+                            {% if form.current_price.errors %}
+                                {{ form.current_price(class="form-control form-control-lg is-invalid", type="number", step="0.01", min="0") }}
+                                <div class="invalid-feedback d-block">
+                                    {% for error in form.current_price.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.current_price(class="form-control form-control-lg", type="number", step="0.01", min="0", placeholder="0.00") }}
+                            {% endif %}
+                        </div>
+
+                        <div class="mb-4">
+                            {{ form.reason.label(class="form-label fw-bold") }}
+                            {{ form.reason(class="form-control", placeholder="e.g., Market demand, seasonal change") }}
+                            <small class="form-text text-muted">Optional - helps track price change reasons</small>
+                        </div>
+
+                        <!-- Price Change Preview -->
+                        <div class="bg-light p-3 rounded mb-4">
+                            <p class="mb-2"><small class="text-muted">PRICE CHANGE PREVIEW</small></p>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Old Price:</span>
+                                <span>₹{{ "%.2f"|format(product.current_price) }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span>New Price:</span>
+                                <span id="newPricePreview">₹0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid gap-2 mb-3">
+                            {{ form.submit(class="btn btn-success btn-lg fw-bold") }}
+                        </div>
+
+                        <a href="{{ url_for('farmer_dashboard') }}" class="btn btn-outline-secondary w-100">Cancel</a>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const priceInput = document.querySelector('input[name="current_price"]');
+    const newPricePreview = document.getElementById('newPricePreview');
+
+    priceInput.addEventListener('input', function() {
+        const price = parseFloat(this.value) || 0;
+        newPricePreview.textContent = '₹' + price.toFixed(2);
+    });
+</script>
+{% endblock %}
